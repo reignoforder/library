@@ -3,7 +3,6 @@
 #
 # Needs these repository settings:
 #   secret ZEPPELIN_INDEX_KEY   the signing key's file contents (zep-lib keygen)
-#   secret ZEPPELIN_READ_TOKEN  read access to reignoforder/zeppelin while it is private
 name: publish
 
 on:
@@ -31,7 +30,6 @@ jobs:
         with:
           repository: reignoforder/zeppelin
           path: zeppelin
-          token: ${{ secrets.ZEPPELIN_READ_TOKEN }}
       - uses: dtolnay/rust-toolchain@stable
       - run: cargo build --release --locked -p zep-lib
         working-directory: zeppelin

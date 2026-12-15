@@ -19,8 +19,6 @@ jobs:
         with:
           repository: reignoforder/zeppelin
           path: zeppelin
-          # The tool's repository is private for now: a read-only token for it.
-          token: ${{ secrets.ZEPPELIN_READ_TOKEN }}
       - uses: dtolnay/rust-toolchain@stable
       - run: cargo build --release --locked -p zep-lib
         working-directory: zeppelin
