@@ -1,0 +1,13 @@
+{
+  "$schema": "../../../schema/mod.schema.json",
+  "schema": 1,
+  "kind": "mod",
+  "id": "example-mod",
+  "name": "Example Mod",
+  "description": "An example entry that shows the format. It isn't a real mod.",
+  "authors": ["Example Author"],
+  "license": "MIT",
+  "homepage": "https://example.invalid/example-mod",
+  "tags": ["example"],
+  "signer": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="
+}

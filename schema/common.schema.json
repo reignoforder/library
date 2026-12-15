@@ -1,0 +1,48 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "common.schema.json",
+  "title": "Shared definitions",
+  "description": "Pieces the other schemas refer to.",
+  "definitions": {
+    "id": {
+      "type": "string", "pattern": "^[a-z][a-z0-9_-]{1,63}$", "not": { "const": "tome" },
+      "description": "A mod id, as in tome.mod.json: 2-64 characters, a lowercase letter first, then lowercase letters, digits, '-' or '_'. 'tome' is reserved."
+    },
+    "version": {
+      "type": "string", "maxLength": 64,
+      "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(-[0-9A-Za-z.-]+)?(\\+[0-9A-Za-z.-]+)?$",
+      "description": "A semantic version, written exactly as in the package's tome.mod.json."
+    },
+    "key": {
+      "type": "string", "pattern": "^[A-Za-z0-9+/]{43}=$",
+      "description": "An Ed25519 public key: 32 bytes in standard base64 (44 characters, padded), as Tome shows signers."
+    },
+    "sha256": {
+      "type": "string", "pattern": "^[0-9a-f]{64}$",
+      "description": "SHA-256 as 64 lowercase hex digits."
+    },
+    "https_url": {
+      "type": "string", "pattern": "^https://[A-Za-z0-9.-]+(:[0-9]{1,5})?([/?][^\\s#\\\\]*)?$", "maxLength": 2048,
+      "description": "An https URL. Nothing else is ever fetched."
+    },
+    "timestamp": {
+      "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$",
+      "description": "UTC, RFC 3339, whole seconds, with a Z: 2026-12-15T00:00:00Z."
+    },
+    "game_range": {
+      "type": "string", "maxLength": 128,
+      "description": "A game version range as in tome.mod.json's \"game\" ('*', '1.27b', '>=1.26a <1.28')."
+    },
+    "tome_range": {
+      "type": "string", "maxLength": 128,
+      "description": "A semantic version range as in tome.mod.json's \"tome\" and \"depends\" ('>=0.2.0 <0.3.0', '^1.0')."
+    },
+    "depends": {
+      "type": "object", "propertyNames": { "$ref": "#/definitions/id" },
+      "additionalProperties": { "$ref": "#/definitions/tome_range" },
+      "description": "Mods that must be installed too: id -> version range, as tome.mod.json's \"depends\"."
+    },
+    "text_line": { "type": "string", "maxLength": 200, "pattern": "^[^\\u0000-\\u001f\\u007f]*$" },
+    "text_block": { "type": "string", "maxLength": 2000, "pattern": "^[^\\u0000-\\u0008\\u000b-\\u001f\\u007f]*$" }
+  }
+}

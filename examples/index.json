@@ -1,0 +1,32 @@
+{
+  "schema": 1,
+  "serial": 1,
+  "generated": "2026-12-15T00:00:00Z",
+  "expires": "2027-01-14T00:00:00Z",
+  "revoked": { "keys": [], "versions": [] },
+  "mods": {
+    "example-mod": {
+      "kind": "mod",
+      "name": "Example Mod",
+      "description": "An example entry that shows the format. It isn't a real mod.",
+      "authors": ["Example Author"],
+      "license": "MIT",
+      "homepage": "https://example.invalid/example-mod",
+      "tags": ["example"],
+      "signer": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=",
+      "versions": [
+        {
+          "version": "1.0.0",
+          "url": "https://example.invalid/example-mod/releases/1.0.0/example-mod.tome",
+          "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+          "size": 12345,
+          "game": ">=1.26a <1.28",
+          "tome": ">=0.2.0 <0.3.0",
+          "depends": { "example-lib": "^1.0" },
+          "sync": "client",
+          "notes": "The first release."
+        }
+      ]
+    }
+  }
+}

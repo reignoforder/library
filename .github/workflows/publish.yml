@@ -1,0 +1,75 @@
+# Builds, signs and publishes the index to the `index` branch.
+# UNTESTED: written without a runner.
+#
+# Needs these repository settings:
+#   secret ZEPPELIN_INDEX_KEY   the signing key's file contents (zep-lib keygen)
+#   secret ZEPPELIN_READ_TOKEN  read access to reignoforder/zeppelin while it is private
+name: publish
+
+on:
+  push:
+    branches: [main]
+    paths: ["mods/**", "revoked.json"]
+  schedule:
+    # Re-signed weekly so `expires` (30 days) never passes on a quiet library.
+    - cron: "17 4 * * 1"
+  workflow_dispatch:
+
+# One at a time: two runs could publish serials out of order.
+concurrency: { group: publish, cancel-in-progress: false }
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { path: library }
+      - uses: actions/checkout@v4
+        with:
+          repository: reignoforder/zeppelin
+          path: zeppelin
+          token: ${{ secrets.ZEPPELIN_READ_TOKEN }}
+      - uses: dtolnay/rust-toolchain@stable
+      - run: cargo build --release --locked -p zep-lib
+        working-directory: zeppelin
+      - name: Build and sign
+        env:
+          ZEPPELIN_INDEX_KEY: ${{ secrets.ZEPPELIN_INDEX_KEY }}
+        run: |
+          set -euo pipefail
+          zep=$PWD/zeppelin/target/release/zep-lib
+          mkdir out
+          now=$(date -u +%s)
+          # The key goes through a file that only this step can read, never the log.
+          umask 077
+          printf '%s\n' "$ZEPPELIN_INDEX_KEY" > "$RUNNER_TEMP/key"
+          "$zep" check library
+          "$zep" build-index library \
+            --serial "$now" \
+            --generated "$(date -u -d "@$now" +%Y-%m-%dT%H:%M:%SZ)" \
+            --expires "$(date -u -d "@$((now + 30*86400))" +%Y-%m-%dT%H:%M:%SZ)" \
+            --out out/index.json
+          "$zep" sign-index out/index.json "$RUNNER_TEMP/key" --out out/index.json.sig
+          # Verify with the public half before publishing anything.
+          "$zep" verify-index out/index.json out/index.json.sig "$("$zep" public "$RUNNER_TEMP/key")"
+          rm -f "$RUNNER_TEMP/key"
+      - name: Publish to the index branch
+        run: |
+          set -euo pipefail
+          cd library
+          git config user.name "zeppelin-ci"
+          git config user.email "zeppelin-ci@users.noreply.github.com"
+          if git ls-remote --exit-code --heads origin index >/dev/null; then
+            git fetch origin index
+            git checkout -B index FETCH_HEAD
+          else
+            git checkout --orphan index
+            git rm -rf . >/dev/null
+          fi
+          cp ../out/index.json ../out/index.json.sig .
+          git add index.json index.json.sig
+          git commit -m "index: serial $(jq .serial index.json)"
+          git push origin index

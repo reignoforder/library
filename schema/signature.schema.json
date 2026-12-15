@@ -1,0 +1,14 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "signature.schema.json",
+  "title": "index.json.sig",
+  "description": "The same shape as a mod's tome.sig. The signature is Ed25519 over the bytes \"zeppelin-index-v1\\n\" followed by index.json exactly as served. The key must be one of the trusted keys built into Zeppelin.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "key", "signature"],
+  "properties": {
+    "schema": { "const": 1 },
+    "key": { "$ref": "common.schema.json#/definitions/key" },
+    "signature": { "type": "string", "pattern": "^[A-Za-z0-9+/]{86}==$", "description": "64 bytes, standard base64 (88 characters, padded)." }
+  }
+}

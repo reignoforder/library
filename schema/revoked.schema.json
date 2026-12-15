@@ -1,0 +1,35 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "revoked.schema.json",
+  "title": "revoked.json, and the index's \"revoked\"",
+  "description": "Keys and versions that must not be installed or trusted. Maintainers edit revoked.json; CI copies it into the signed index.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["keys", "versions"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "keys": {
+      "type": "array",
+      "items": {
+        "type": "object", "additionalProperties": false, "required": ["key", "reason"],
+        "properties": {
+          "key": { "$ref": "common.schema.json#/definitions/key" },
+          "reason": { "$ref": "common.schema.json#/definitions/text_line" }
+        }
+      },
+      "description": "A signer key that was lost or leaked. Nothing signed with it is installed (even a version published before), and mods already installed with it are flagged."
+    },
+    "versions": {
+      "type": "array",
+      "items": {
+        "type": "object", "additionalProperties": false, "required": ["id", "version", "reason"],
+        "properties": {
+          "id": { "$ref": "common.schema.json#/definitions/id" },
+          "version": { "$ref": "common.schema.json#/definitions/version" },
+          "reason": { "$ref": "common.schema.json#/definitions/text_line" }
+        }
+      },
+      "description": "A version that is harmful (as opposed to merely yanked): it's flagged on machines that have it."
+    }
+  }
+}

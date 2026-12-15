@@ -1,0 +1,47 @@
+# Checks a pull request that adds or changes a mod or a version.
+# UNTESTED: written without a runner. Try it on a draft pull request first.
+name: validate
+
+on:
+  pull_request:
+    paths: ["mods/**", "revoked.json", "schema/**"]
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { path: library }
+      - uses: actions/checkout@v4
+        with:
+          repository: reignoforder/zeppelin
+          path: zeppelin
+          # The tool's repository is private for now: a read-only token for it.
+          token: ${{ secrets.ZEPPELIN_READ_TOKEN }}
+      - uses: dtolnay/rust-toolchain@stable
+      - run: cargo build --release --locked -p zep-lib
+        working-directory: zeppelin
+      - name: Check every file
+        run: zeppelin/target/release/zep-lib check library
+      - name: Check each changed version's package
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          set -euo pipefail
+          cd library
+          changed=$(git diff --name-only --diff-filter=AM "$BASE"...HEAD -- 'mods/*/*.json' | grep -v '/mod.json$' || true)
+          for file in $changed; do
+            id=$(basename "$(dirname "$file")")
+            version=$(basename "$file" .json)
+            url=$(jq -r .url "$file")
+            size=$(jq -r .size "$file")
+            echo "::group::$id $version"
+            # Download no more than the file says, over https only.
+            curl --proto '=https' --tlsv1.2 --fail --location --max-redirs 5 \
+                 --max-filesize "$size" --output /tmp/package.tome "$url"
+            ../zeppelin/target/release/zep-lib check-artifact . "$id" "$version" /tmp/package.tome
+            echo "::endgroup::"
+          done

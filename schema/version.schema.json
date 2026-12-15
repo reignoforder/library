@@ -1,0 +1,27 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "version.schema.json",
+  "title": "mods/<id>/<version>.json",
+  "description": "One released version of a mod: where its .tome is and what it must hash to. CI downloads the file, checks all of this against it, and refuses the entry if anything differs.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "id", "version", "url", "sha256", "size", "game", "tome", "sync"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "schema": { "const": 1 },
+    "id": { "$ref": "common.schema.json#/definitions/id" },
+    "version": { "$ref": "common.schema.json#/definitions/version", "description": "The file name is <version>.json, with any '+build' part kept." },
+    "url": { "$ref": "common.schema.json#/definitions/https_url", "description": "Where the .tome is, wherever its author hosts it. Redirects are followed only to https." },
+    "sha256": { "$ref": "common.schema.json#/definitions/sha256", "description": "Of the .tome file's bytes." },
+    "size": { "type": "integer", "minimum": 1, "maximum": 268435456, "description": "Of the .tome file, in bytes: at most 256 MiB, as Tome reads." },
+    "game": { "$ref": "common.schema.json#/definitions/game_range", "description": "The package's tome.mod.json \"game\", verbatim." },
+    "tome": { "$ref": "common.schema.json#/definitions/tome_range", "description": "The package's \"tome\", verbatim." },
+    "depends": { "$ref": "common.schema.json#/definitions/depends", "description": "The package's \"depends\", verbatim; absent if it has none." },
+    "sync": { "enum": ["client", "required"], "description": "The package's \"sync\": a 'required' mod must match for every player in a multiplayer game." },
+    "notes": { "$ref": "common.schema.json#/definitions/text_block", "description": "What changed, for people." },
+    "yanked": {
+      "$ref": "common.schema.json#/definitions/text_line",
+      "description": "Present if this version shouldn't be installed any more (and why). It stays in the index, so installed copies can be told; a new install of it is refused."
+    }
+  }
+}

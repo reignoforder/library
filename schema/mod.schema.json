@@ -1,0 +1,29 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "mod.schema.json",
+  "title": "mods/<id>/mod.json",
+  "description": "What the library says about one mod, apart from its versions. Written by the submitter, reviewed by a maintainer.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "kind", "id", "name", "description", "authors", "license", "signer"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "schema": { "const": 1 },
+    "kind": { "enum": ["mod"], "description": "What it is. Only mods for now; maps and modpacks come later, so Zeppelin ignores kinds it doesn't know." },
+    "id": { "$ref": "common.schema.json#/definitions/id", "description": "Must match the folder name and the id in every version's tome.mod.json." },
+    "name": { "$ref": "common.schema.json#/definitions/text_line" },
+    "description": { "$ref": "common.schema.json#/definitions/text_block" },
+    "authors": { "type": "array", "minItems": 1, "maxItems": 20, "items": { "$ref": "common.schema.json#/definitions/text_line" } },
+    "license": { "$ref": "common.schema.json#/definitions/text_line", "description": "An SPDX identifier, or free text." },
+    "homepage": { "$ref": "common.schema.json#/definitions/https_url" },
+    "source": { "$ref": "common.schema.json#/definitions/https_url", "description": "Where the source code is, if it's published." },
+    "tags": {
+      "type": "array", "maxItems": 10, "uniqueItems": true,
+      "items": { "type": "string", "pattern": "^[a-z][a-z0-9-]{0,23}$" }
+    },
+    "signer": {
+      "$ref": "common.schema.json#/definitions/key",
+      "description": "The key every version's tome.sig must be made with. It is pinned here: changing it takes a reviewed change to this file, and a user who already has the mod is asked to confirm the new signer."
+    }
+  }
+}
