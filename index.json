@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "serial": 1797354332,
+  "generated": "2026-12-15T17:05:32Z",
+  "expires": "2027-01-14T17:05:32Z",
+  "revoked": {
+    "keys": [],
+    "versions": []
+  },
+  "mods": {}
+}
