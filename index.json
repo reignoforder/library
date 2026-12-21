@@ -1,8 +1,8 @@
 {
   "schema": 1,
-  "serial": 1797354332,
-  "generated": "2026-12-15T17:05:32Z",
-  "expires": "2027-01-14T17:05:32Z",
+  "serial": 1797853470,
+  "generated": "2026-12-21T11:44:30Z",
+  "expires": "2027-01-20T11:44:30Z",
   "revoked": {
     "keys": [],
     "versions": []
